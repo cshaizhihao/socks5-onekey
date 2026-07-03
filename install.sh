@@ -185,6 +185,30 @@ detect_public_host() {
     [ -n "$PUBLIC_HOST" ] || PUBLIC_HOST="<server-ip>"
 }
 
+url_encode() {
+    local LC_ALL=C
+    local raw="$1"
+    local out=""
+    local char=""
+    local encoded=""
+    local i
+
+    for ((i = 0; i < ${#raw}; i++)); do
+        char="${raw:i:1}"
+        case "$char" in
+            [a-zA-Z0-9.~_-])
+                out+="$char"
+                ;;
+            *)
+                printf -v encoded '%%%02X' "'$char"
+                out+="$encoded"
+                ;;
+        esac
+    done
+
+    printf '%s' "$out"
+}
+
 ensure_config_dir() {
     install -d -m 700 "$CONFIG_DIR"
 }
@@ -271,13 +295,22 @@ write_danted_config() {
 }
 
 save_credentials() {
+    local encoded_user
+    local encoded_pass
+    local socks5_link
+
+    encoded_user="$(url_encode "$PROXY_USER")"
+    encoded_pass="$(url_encode "$PROXY_PASS")"
+    socks5_link="socks5://${encoded_user}:${encoded_pass}@${PUBLIC_HOST}:${PORT}"
+
     umask 077
     {
         printf 'SOCKS5_HOST=%s\n' "$PUBLIC_HOST"
         printf 'SOCKS5_PORT=%s\n' "$PORT"
         printf 'SOCKS5_USER=%s\n' "$PROXY_USER"
         printf 'SOCKS5_PASSWORD=%s\n' "$PROXY_PASS"
-        printf 'SOCKS5_URI=socks5://%s:%s@%s:%s\n' "$PROXY_USER" "$PROXY_PASS" "$PUBLIC_HOST" "$PORT"
+        printf 'SOCKS5_LINK=%s\n' "$socks5_link"
+        printf 'SOCKS5_URI=%s\n' "$socks5_link"
         printf 'DANTED_CONFIG=%s\n' "$DANTED_CONFIG"
     } > "$CREDENTIAL_FILE"
     chmod 600 "$CREDENTIAL_FILE"

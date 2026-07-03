@@ -14,7 +14,14 @@ curl -fsSL https://raw.githubusercontent.com/cshaizhihao/socks5-onekey/main/inst
 - `SOCKS5_PORT`
 - `SOCKS5_USER`
 - `SOCKS5_PASSWORD`
+- `SOCKS5_LINK`
 - `SOCKS5_URI`
+
+`SOCKS5_LINK` 是可直接复制到支持 SOCKS5 URI 的客户端里的链接，格式类似：
+
+```text
+socks5://用户名:密码@服务器IP:端口
+```
 
 默认端口是 `1080`，默认用户名是 `socks5proxy`，密码会自动随机生成。
 
